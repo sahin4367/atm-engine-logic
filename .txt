@@ -1,0 +1,119 @@
+Bəli, tam başa düşdüm — sən ATM/Bankomat sisteminin backend məntiqini düşünürsən.
+
+Yəni flow belədir:
+
+Kart daxil edilir.
+Sistem kartı yoxlayır.
+PIN code tələb olunur.
+PIN düzgün olarsa əsas menyu açılır.
+Valyuta seçilir (AZN / USD və s.).
+Məbləğ daxil edilir.
+Balans yoxlanılır.
+Pul çıxarılır.
+Transaction log yazılır.
+Kart geri qaytarılır.
+
+Bu əslində çox yaxşı backend architecture taskıdır və interview üçün də güclüdür.
+
+Bu sistemdə həll etdiyin real problemlər.
+
+Sadəcə “pul çıxarma” deyil.
+
+Burada böyük backend problemləri var:
+
+concurrent withdrawal prevention.
+double transaction prevention.
+transaction rollback.
+failed dispense recovery.
+ATM cash inventory management.
+daily withdrawal limits.
+fraud detection basics.
+audit logging.
+idempotent transactions.
+multi-currency balance handling.
+
+Bu artıq ciddi sistemdir.
+
+Go ilə necə professional project olar.
+Project adı:
+
+ATM Transaction Processing System.
+
+və ya
+
+Fault-Tolerant ATM Withdrawal Engine
+
+Bu ad çox güclü görünür.
+
+Core Entities
+User
+type User struct {
+    ID
+    FullName
+}
+Card
+type Card struct {
+    ID
+    CardNumber
+    ExpireDate
+    CVV
+    UserID
+    IsBlocked
+}
+Account
+type Account struct {
+    ID
+    UserID
+    BalanceAZN
+    BalanceUSD
+}
+Transaction
+type Transaction struct {
+    ID
+    AccountID
+    Amount
+    Currency
+    Type
+    Status
+    CreatedAt
+}
+ATM Machine
+type ATM struct {
+    ID
+    Location
+    CashAZN
+    CashUSD
+}
+Backend Logic (ən vacib hissə)
+Withdraw Process
+Insert Card
+↓
+Validate Card
+↓
+Enter PIN
+↓
+PIN Verification
+↓
+Currency Selection
+↓
+Amount Input
+↓
+Balance Check
+↓
+ATM Cash Availability Check
+↓
+Daily Limit Check
+↓
+Lock Account (important)
+↓
+Create Pending Transaction
+↓
+Dispense Cash
+↓
+Commit Transaction
+↓
+Write Audit Log
+↓
+Release Lock
+↓
+Return Card

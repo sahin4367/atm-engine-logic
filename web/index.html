@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+    <meta charset="UTF-8">
+    <style>
+        body { background: #2c3e50; font-family: sans-serif; display: flex; justify-content: center; align-items: center; height: 100vh; }
+        .atm { background: #c0392b; padding: 20px; border-radius: 10px; width: 400px; box-shadow: 0 15px 0 #962d22; }
+        .screen { background: #1abc9c; color: #1a1a1a; padding: 20px; height: 150px; border-radius: 5px; border: 5px solid #2c3e50; font-family: monospace; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; font-weight: bold; }
+        .controls { margin-top: 20px; display: grid; grid-template-columns: 1fr; gap: 10px; }
+        input { padding: 10px; font-size: 18px; text-align: center; border-radius: 5px; border: none; }
+        button { padding: 15px; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; background: #ecf0f1; }
+        button:hover { background: #bdc3c7; }
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+
+<div class="atm">
+    <div class="screen" id="display">
+        Xoş gəlmisiniz! <br> Davam etmək üçün kartı daxil edin.
+    </div>
+
+    <div class="controls">
+        <button id="btn-insert" onclick="action('insert')">KARTI DAXİL ET</button>
+
+        <div id="step-pin" class="hidden">
+            <input type="password" id="pin-input" placeholder="PIN KODU YAZIN" maxlength="4">
+            <button onclick="action('verify')">TƏSDİQLƏ</button>
+        </div>
+
+        <div id="step-withdraw" class="hidden">
+            <input type="number" id="amount-input" placeholder="MƏBLƏĞ">
+            <button onclick="action('withdraw')">PULU ÇIXAR</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    async function action(type) {
+        let val = "";
+        if(type === 'verify') val = document.getElementById('pin-input').value;
+        if(type === 'withdraw') val = document.getElementById('amount-input').value;
+
+        const res = await fetch('/api/atm', {
+            method: 'POST',
+            body: JSON.stringify({action: type, value: val})
+        });
+        const data = await res.json();
+
+        if(!res.ok) {
+            document.getElementById('display').innerHTML = `<span style="color:red">XƏTA: ${data.error}</span>`;
+            return;
+        }
+
+        document.getElementById('display').innerHTML = data.message;
+
+
+        if(data.step === 'pin') {
+            document.getElementById('btn-insert').classList.add('hidden');
+            document.getElementById('step-pin').classList.remove('hidden');
+        } else if(data.step === 'withdraw') {
+            document.getElementById('step-pin').classList.add('hidden');
+            document.getElementById('step-withdraw').classList.remove('hidden');
+        }
+    }
+</script>
+</body>
+</html>
